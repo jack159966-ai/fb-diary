@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的臉書索引庫｜iPhone</title>
+<meta name="theme-color" content="#174761">
+<meta name="diary-version" content="0.7">
+<link rel="manifest" href="./manifest.webmanifest?v=0.7">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=0.7">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#183043;font:17px system-ui,sans-serif}header{background:#174761;color:white;padding:24px}main{max-width:1050px;margin:auto;padding:18px}h1{margin:0 0 8px}button,input,select{font:inherit;padding:10px;border:1px solid #a8bbc8;border-radius:8px}button{background:#176b80;color:white;cursor:pointer}section,article{background:white;padding:18px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 8px #0001}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#q{flex:1;min-width:220px}p{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}.muted{color:#526674;font-size:14px}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}.photos img,.photos video{width:100%;height:125px;object-fit:cover;border-radius:6px;cursor:pointer}.photos button{min-height:70px}dialog{background:#17212b;color:white;border:0;border-radius:10px;max-width:95vw;max-height:95vh}dialog::backdrop{background:#000b}dialog img,dialog video{display:block;max-width:88vw;max-height:80vh;margin:auto}#close{float:right}footer{text-align:center;padding:20px}button:disabled{opacity:.5}
+</style>
+<style>
+main{max-width:1900px;width:98%;padding:12px 18px}header{padding:18px 28px}.search{position:sticky;top:0;z-index:5;border:1px solid #a8bbc8;box-shadow:0 5px 18px #18304322}.photos{grid-template-columns:repeat(auto-fill,minmax(min(240px,100%),1fr));align-items:start;gap:12px}.photos img{height:230px;object-fit:contain;background:#e9eef2}.photos img:hover{outline:3px solid #176b80}article{padding:24px}article p{max-width:1100px}mark{background:#ffe283;color:#263238;border-radius:3px;padding:0 2px}#viewer{width:98vw;height:96vh;max-width:none;max-height:none;padding:12px;overflow:hidden}#viewerBar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}#close{float:none;margin-left:auto}#large{height:calc(100% - 58px);display:flex;align-items:center;justify-content:center;overflow:hidden}#large img,#large video{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain}#top{position:fixed;bottom:20px;right:20px;z-index:6}@media(max-width:600px){main{width:100%;padding:8px}.photos{grid-template-columns:repeat(2,minmax(0,1fr))}.photos img{height:155px}article{padding:14px}.search{position:static}#viewerBar button{font-size:14px;padding:8px}#large{height:calc(100% - 100px)}}
+</style>
+<style>#viewerBar{justify-content:flex-end}#prev,#next{position:absolute;top:50%;transform:translateY(-50%);font-size:26px;background:#17212bd9;z-index:2}#prev{left:12px}#next{right:12px}#position{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);white-space:nowrap;background:#17212bd9;padding:5px 12px;border-radius:8px}#large{height:calc(100% - 92px);touch-action:pan-y}#close{margin-left:0}#manage{margin-top:12px}#stats{line-height:1.8}#history{white-space:pre-wrap}#viewer button:disabled{visibility:hidden}</style>
+<style>.photos figure{margin:0;min-width:0;background:#f5f8fa;border-radius:8px;overflow:hidden}.photos figcaption{white-space:pre-wrap;overflow-wrap:anywhere;padding:10px 12px;font-size:15px;line-height:1.55;color:#183043}.photos figcaption:empty{display:none}#viewer{display:none}#viewer[open]{display:flex;flex-direction:column}#large{flex:1;min-height:0;height:auto}#caption{flex:none;max-height:28%;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6;padding:8px 16px;background:#263746;border-radius:8px;font-size:17px;margin:6px 0}#caption:empty{display:none}#position{position:static;transform:none;align-self:center;margin:3px 0}#viewerBar{flex:none}#prev,#next{top:45%}</style>
+<style>
+body{background:#f0f5f7}header,main{max-width:760px;margin:auto}header{padding:20px 16px}h1{font-size:1.55rem}header small{font-size:.9rem;color:#dbebf2}main{padding:12px;width:100%}section,article{padding:14px}button,select,input{min-height:44px}summary{padding:10px 0;cursor:pointer}#q{min-width:0;width:100%;flex:auto}#filters{margin-top:8px}#filters input{max-width:100%;min-width:0}#status,#offline{margin:10px 0 0}#top{bottom:calc(12px + env(safe-area-inset-bottom));right:12px}#viewer{height:94dvh}#close{margin-left:auto}#viewer button{min-height:44px}.photos figcaption{max-height:7em;overflow:auto}.row>button{margin:2px 0}#count{padding:0 4px 8px}
+</style>
+<style>
+#viewer.picture-fullscreen {
+  position:fixed;
+  inset:0;
+  width:100%;
+  height:100%;
+  height:100dvh;
+  margin:0;
+  padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left);
+  border-radius:0;
+  background:#080b0e;
+}
+#viewer.picture-fullscreen #viewerBar {
+  position:absolute;
+  top:max(8px, env(safe-area-inset-top));
+  right:max(8px, env(safe-area-inset-right));
+  z-index:3;
+}
+#viewer.picture-fullscreen #viewerBar button {background:#17212bee;border-color:#7693a4}
+#viewer.picture-fullscreen #close {margin-left:0}
+#viewer.picture-fullscreen #caption,
+#viewer.picture-fullscreen #position {display:none}
+#viewer.picture-fullscreen #prev,
+#viewer.picture-fullscreen #next {display:none}
+</style>
+<header><h1>我的臉書索引庫</h1><small>iPhone 測試版 V0.7</small></header>
+<main><section id="imports"><details><summary>匯入與備份</summary>
+<div class="row"><button id="folder">匯入歷史資料夾</button><input id="files" type="file" webkitdirectory multiple hidden><button id="jsonBtn">匯入 Facebook JSON</button><input id="json" type="file" accept=".json" multiple hidden><button id="mediaBtn">匯入照片或影片</button><input id="mediaFiles" type="file" accept="image/*,video/*,.avif,.webp" multiple hidden><button id="demo" disabled>匯入希臘範例</button></div>
+<p class="muted">可從「檔案」匯入整個已解壓縮的資料夾，也能分開匯入貼文、相簿 JSON 和媒體。資料儲存在這台裝置。</p>
+</details><div id="status" role="status">正在開啟本機索引…</div><p id="offline" class="muted" role="status"></p></section>
+<section id="search"><input id="q" type="search" aria-label="搜尋" placeholder="搜尋：希臘、埃及、江西…"><details id="filters"><summary>篩選條件</summary><div class="row"><select id="year"><option value="">所有年份</option></select><select id="month"><option value="">所有月份</option></select><select id="kind"><option value="">全部貼文</option><option value="media">有照片或影片</option><option value="video">有影片</option></select></div><div class="row" style="margin-top:10px">從 <input id="start" type="date"> 到 <input id="end" type="date"><button id="clear">清除條件</button></div></details></section>
+<div id="count"></div><div id="results"></div><footer><button id="more" hidden>載入更多</button></footer></main>
+<button id="top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 回到頂端</button>
+<dialog id="viewer"><div id="viewerBar"><button id="prev" aria-label="上一張">❮</button><button id="next" aria-label="下一張">❯</button><button id="full" aria-pressed="false">全螢幕</button><button id="close">關閉 ✕</button></div><div id="large"></div><div id="caption"></div><span id="position"></span></dialog>
+<script src="./mobile-storage.js"></script>
+<script>
+const $=id=>document.getElementById(id), records=new Map(), media=new Map(), urls=[];
+let limit=20, db;
+const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
+function fix(s){if(typeof s!=='string')return '';if(!/[\u0080-\u00ff]/.test(s))return s;try{if([...s].some(c=>c.codePointAt(0)>255))return s;return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch{return s}}
+function norm(s){return s.replace(/\\/g,'/').replace(/^\.\//,'')}
+function parse(r){if(!Number.isFinite(r.timestamp))return null;const text=(r.data||[]).map(x=>fix(x.post)).filter(Boolean).join('\n'),title=fix(r.title),paths=[],details=[],captions=Object.create(null);
+function walk(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(walk);return}for(const [k,v] of Object.entries(o)){if(k==='uri'&&typeof v==='string'&&/\.(jpg|jpeg|png|gif|webp|avif|mp4|mov)$/i.test(v))paths.push(norm(v));else if(typeof v==='string'&&['name','description','address','place','title'].includes(k))details.push(fix(v));else if(typeof v==='object')walk(v)}}
+walk(r.attachments);walk(r.tags);const files=[...new Set(paths)],extra=[...new Set(details)].join('\n');
+function extract(o){if(!o||typeof o!=='object')return;if(Array.isArray(o)){o.forEach(extract);return}if(typeof o.uri==='string'&&typeof o.description==='string'&&o.description.trim()){let p=norm(o.uri),s=fix(o.description);if(files.includes(p)){let prev=captions[p]||'';if(!prev)captions[p]=s;else if(prev!==s&&!prev.split('\n\n').includes(s))captions[p]=prev+'\n\n'+s}}Object.values(o).forEach(extract)}extract(r.attachments);
+const photoInfo=Object.create(null);
+function collect(o){
+  if(!o||typeof o!=='object')return;
+  if(typeof o.uri==='string'){
+    const path=norm(o.uri);
+    const created=new Date(o.creation_timestamp*1000);
+    if(files.includes(path)&&!photoInfo[path]){
+      photoInfo[path]={title:fix(o.title),date:Number.isFinite(created.getTime())&&o.creation_timestamp>0?fmt.format(created):''};
+    }
+  }
+  Object.values(o).forEach(collect);
+}
+collect(r.attachments);
+return {key:JSON.stringify([r.timestamp,text,title,files,extra]),timestamp:r.timestamp,date:fmt.format(new Date(r.timestamp*1000)),text,title,files,extra,captions,photoInfo}}
+function openDB(){return new Promise((resolve,reject)=>{const req=indexedDB.open('FB-Diary-iPhone',1);req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('posts'))req.result.createObjectStore('posts',{keyPath:'key'});req.result.createObjectStore('settings');req.result.createObjectStore('media')};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})}
+function loadDB(){return new Promise((resolve,reject)=>{const r=db.transaction('posts').objectStore('posts').getAll();r.onsuccess=()=>{r.result.forEach(x=>records.set(x.key,x));resolve()};r.onerror=()=>reject(r.error)})}
+function saveDB(items){return new Promise((resolve,reject)=>{const t=db.transaction('posts','readwrite');items.forEach(x=>t.objectStore('posts').put(x));t.oncomplete=resolve;t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+function parseMediaExport(data) {
+  const exports = [
+    {entries:data?.photos, source:'album', title:fix(data?.name).trim(), description:fix(data?.description)},
+    {entries:data?.other_photos_v2, source:'photos', title:'未分類照片'},
+    {entries:data?.videos_v2, source:'videos', title:'影片'}
+  ].filter(item=>Array.isArray(item.entries));
+  if (!exports.length) throw Error('不支援的 Facebook JSON 格式');
+
+  return exports.flatMap(({entries,source,title,description})=>entries.flatMap(item=>{
+    if (!item || typeof item.uri!=='string' || !/\.(jpe?g|png|gif|webp|avif|mp4|mov)$/i.test(item.uri)) return [];
+    const path=norm(item.uri);
+    const created=new Date(Number(item.creation_timestamp)*1000);
+    const hasDate=Number.isFinite(created.getTime())&&created.getTime()>0;
+    const timestamp=hasDate?created.getTime()/1000:0;
+    const date=hasDate?fmt.format(created):'';
+    const caption=fix(item.description);
+    return [{
+      key:JSON.stringify(['facebook-media',source,path]), source, title, timestamp, date,
+      text:description||'', extra:'', files:[path], captions:{[path]:caption},
+      photoInfo:{[path]:{title:fix(item.title),date}}
+    }];
+  }));
+}
+
+async function ingest(files) {
+  $('status').textContent='正在讀取貼文、相簿與照片解說，請稍候…';
+  const changes=new Map();
+  let added=0, mediaAdded=0, updated=0, duplicates=0, bad=0;
+  for (const file of files) {
+    try {
+      const data=JSON.parse(await file.text());
+      const entries=Array.isArray(data)?data.map(parse).filter(Boolean):parseMediaExport(data);
+      for (const entry of entries) {
+        const old=changes.get(entry.key)||records.get(entry.key);
+        if (!old) {
+          if (entry.source) mediaAdded++;
+          else added++;
+        } else {
+          duplicates++;
+          if (JSON.stringify(old)===JSON.stringify(entry)) continue;
+          updated++;
+        }
+        changes.set(entry.key,entry);
+      }
+    } catch {
+      bad++;
+    }
+  }
+  if (changes.size) {
+    await saveDB([...changes.values()]);
+    for (const [key,entry] of changes) records.set(key,entry);
+  }
+  const report='新增 '+added+' 筆貼文、'+mediaAdded+' 筆媒體索引，重複 '+duplicates+' 筆，更新 '+updated+' 筆'+(bad?'，'+bad+' 份 JSON 無法解析':'');
+  if (files.length) {
+    history.unshift({date:new Date().toISOString(),report});
+    try { await setting('history',history); } catch {}
+  }
+  refreshYears();
+  render();
+  status(report);
+}
+
+function isFacebookIndexFile(file) {
+  if (/^(your_posts__check_ins__photos_and_videos.*|your_uncategorized_photos|your_videos)\.json$/i.test(file.name)) return true;
+  return /(?:^|\/)album\/\d+\.json$/i.test(norm(file.webkitRelativePath||''));
+}
+function status(msg='') {
+  const posts=[];
+  const refs=new Set();
+  const extraRefs=new Set();
+  for (const record of records.values()) {
+    if (!record.source) posts.push(record);
+    for (const path of record.files) {
+      refs.add(path);
+      if (record.source) extraRefs.add(path);
+    }
+  }
+  const found=media.size ? [...refs].filter(path=>media.has(path)).length : 0;
+  $('status').textContent=[msg, '共 '+posts.length.toLocaleString()+' 筆貼文',
+    extraRefs.size?'補充媒體索引 '+extraRefs.size.toLocaleString()+' 個':'',
+    '本機媒體已配對 '+found.toLocaleString()+' / '+refs.size.toLocaleString()+' 個不同路徑'].filter(Boolean).join('｜');
+  const dates=posts.map(post=>post.date).sort();
+  const last=dates.at(-1);
+  $('stats').textContent=last?'最早紀錄：'+dates[0]+'｜最新紀錄：'+last+'｜下次建議下載起始日：'+last+'（含當日，避免遺漏）｜尚未配對：'+(refs.size-found)+' 個媒體路徑':'尚未匯入貼文｜待配對 '+(refs.size-found)+' 個媒體路徑';
+  $('history').textContent=history.map(h=>fmt.format(new Date(h.date))+'：'+h.report).join('\n')||'尚無匯入紀錄';
+}
+let history=[];
+function setting(key,...args){return new Promise((resolve,reject)=>{if(!db)return reject(Error('無法儲存'));let t=db.transaction('settings',args.length?'readwrite':'readonly'),s=t.objectStore('settings'),r=args.length?s.put(args[0],key):s.get(key);t.oncomplete=()=>resolve(r.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
+const panel=document.createElement('details');panel.id='manage';panel.innerHTML='<summary>歷史資料庫管理與備份</summary><p id="stats"></p><div class="row"><button id="backup">匯出索引備份</button><button id="restore">還原索引備份</button><input id="backupFile" type="file" accept=".json" hidden><button id="rescan">匯入新增資料／重新掃描</button></div><p class="muted">可再次匯入新增資料。索引備份包含文字及匯入紀錄，照片與影片請保留原始檔案。</p><h4>匯入紀錄</h4><div id="history"></div>';$('imports').querySelector('details').append(panel);
+$('folder').onclick=()=>$('files').click();
+$('rescan').onclick=()=>$('files').click();
+$('jsonBtn').onclick=()=>$('json').click();
+$('mediaBtn').onclick=()=>$('mediaFiles').click();
+$('backup').onclick=()=>{let b=new Blob([JSON.stringify({format:'FB_Diary_Backup',posts:[...records.values()],history})],{type:'application/json'}),u=URL.createObjectURL(b),a=el('a');a.href=u;a.download='FB_Diary_Backup_'+fmt.format(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('restore').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text());if(b.format!=='FB_Diary_Backup'||!Array.isArray(b.posts)||!b.posts.every(p=>typeof p.key==='string'&&typeof p.text==='string'&&typeof p.title==='string'&&typeof p.extra==='string'&&Number.isFinite(p.timestamp)&&typeof p.date==='string'&&Array.isArray(p.files)&&p.files.every(x=>typeof x==='string')))throw Error('格式錯誤');let added=b.posts.filter(p=>!records.has(p.key));if(db)await saveDB(added);added.forEach(p=>records.set(p.key,p));history.unshift({date:new Date().toISOString(),report:'備份還原：新增 '+added.length+' 筆'});for(const h of b.history||[])if(typeof h.report==='string'&&Number.isFinite(Date.parse(h.date))&&!history.some(x=>x.date===h.date&&x.report===h.report))history.push(h);try{await setting('history',history)}catch{}refreshYears();render();status('已合併備份，新增 '+added.length+' 筆')}catch{$('status').textContent='備份還原失敗，請確認檔案格式'}e.target.value=''};
+let importing=false;
+async function runImport(operation) {
+  if (importing) return;
+  if (!db) { status('本機儲存無法開啟'); return; }
+  importing=true;
+  const buttons=['folder','rescan','jsonBtn','mediaBtn','demo','restore'].map($);
+  for (const button of buttons) button.disabled=true;
+  try { await operation(); }
+  catch (error) { status('匯入未完成：'+(error.message || '無法儲存')); }
+  finally {
+    importing=false;
+    for (const button of buttons) button.disabled=false;
+  }
+}
+function importFiles(input, operation) {
+  input.onchange=()=>{
+    const selected=Array.from(input.files);
+    input.value='';
+    if (selected.length) runImport(()=>operation(selected));
+  };
+}
+importFiles($('files'),async files=>{
+  const json=files.filter(isFacebookIndexFile);
+  if (json.length) await ingest(json);
+  await importMedia(db,records,media,files,status,render,json.length);
+});
+importFiles($('mediaFiles'),files=>importMedia(db,records,media,files,status,render));
+importFiles($('json'),files=>ingest(files));
+$('demo').onclick=()=>runImport(async()=>{
+  const response=await fetch('./sample.jpg');
+  if (!response.ok) throw Error('範例照片未載入，請重新開啟頁面');
+  const image=new File([await response.blob()],'iphone-diary-greece-sample.jpg',{type:'image/jpeg'});
+  const sample=[{timestamp:1730635200,title:'希臘旅行示範',data:[{post:'希臘旅行範例 · 在手機離線搜尋這篇貼文，再點開示範圖片。'}],attachments:[{data:[{media:{uri:'your_facebook_activity/posts/media/demo/iphone-diary-greece-sample.jpg',title:'希臘旅行示範',description:'離線測試示意圖'}}]}]}];
+  await ingest([new Blob([JSON.stringify(sample)])]);
+  await importMedia(db,records,media,[image],status,render);
+  $('q').value='希臘';
+  mode.value='posts';
+  render();
+});
+function refreshYears(){let v=$('year').value;$('year').replaceChildren(new Option('所有年份',''));[...new Set([...records.values()].filter(r=>mode.value==='albums'||!r.source).flatMap(r=>[r.date,...Object.values(r.photoInfo||{}).map(x=>x.date).filter(Boolean)].filter(Boolean).map(d=>d.slice(0,4))))].sort().reverse().forEach(y=>$('year').add(new Option(y+' 年',y)));$('year').value=v}
+for(let i=1;i<=12;i++)$('month').add(new Option(i+' 月',String(i).padStart(2,'0')));
+function el(tag,txt,cls){let n=document.createElement(tag);if(txt)n.textContent=txt;if(cls)n.className=cls;return n}
+function video(p){return /\.(mp4|mov)$/i.test(p)}
+$('search').classList.add('search');
+let gallery=[],index=0,galleryCaptions={},viewToken=0;
+function releaseMedia(){let n=$('large').firstChild;if(n){if(n.tagName==='VIDEO')n.pause();URL.revokeObjectURL(n.dataset.url)}$('large').replaceChildren()}
+async function showMedia(){const token=++viewToken;releaseMedia();let p=gallery[index],f=media.get(p);$('caption').textContent=galleryCaptions[p]||'';$('caption').scrollTop=0;$('position').textContent=(index+1)+' / '+gallery.length;$('prev').disabled=index===0;$('next').disabled=index===gallery.length-1;if(!f)return;try{if(f.getFile)f=await f.getFile()}catch{if(token===viewToken)$('position').textContent='無法讀取照片，請重新匯入原始檔案';return}if(token!==viewToken||!$('viewer').open)return;let n=el(video(p)?'video':'img');n.src=URL.createObjectURL(f);n.dataset.url=n.src;if(video(p))n.controls=true;else{n.alt='原始照片';n.onload=()=>{if($('large').firstChild===n)$('position').textContent=(index+1)+' / '+gallery.length+' · '+n.naturalWidth+' × '+n.naturalHeight}}$('large').append(n)}
+function openMedia(p,paths,captions){gallery=paths.filter(x=>media.has(x));galleryCaptions=captions||{};index=gallery.indexOf(p);if(index<0)return;$('viewer').showModal();showMedia()}
+function step(d){if(index+d>=0&&index+d<gallery.length){index+=d;showMedia()}}
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+function setPictureFullscreen(enabled) {
+  $('viewer').classList.toggle('picture-fullscreen',enabled);
+  $('full').setAttribute('aria-pressed',String(enabled));
+  $('full').textContent=enabled?'退出全螢幕':'全螢幕';
+}
+$('full').onclick=()=>setPictureFullscreen(!$('viewer').classList.contains('picture-fullscreen'));
+$('close').onclick=()=>$('viewer').close();
+$('viewer').onclose=()=>{
+  setPictureFullscreen(false);
+  releaseMedia();
+};
+document.addEventListener('keydown',e=>{if(!$('viewer').open||e.target.tagName==='VIDEO')return;if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();step(e.key==='ArrowLeft'?-1:1)}});
+function highlighted(tag,s,words){let n=el(tag),lower=s.toLowerCase(),pos=0;while(pos<s.length){let best=-1,len=0;for(const w of words){let i=lower.indexOf(w,pos);if(i>=0&&(best<0||i<best||(i===best&&w.length>len))){best=i;len=w.length}}if(best<0){n.append(document.createTextNode(s.slice(pos)));break}n.append(document.createTextNode(s.slice(pos,best)),el('mark',s.slice(best,best+len)));pos=best+len}return n}
+const mode=el('select');
+const dateHint=el('span','貼文日期','muted');
+$('start').parentElement.prepend(dateHint);
+mode.setAttribute('aria-label','搜尋類型');
+mode.add(new Option('找貼文','posts'));
+mode.add(new Option('找相簿與照片','albums'));
+$('filters').querySelector('.row').prepend(mode);
+mode.onchange=()=>{
+  $('q').placeholder=mode.value==='albums'?'搜尋相簿名稱或照片解說…':'搜尋：埃及、江西、佩特拉…';
+  dateHint.textContent=mode.value==='albums'?'照片建立日期':'貼文日期';
+  refreshYears();
+  limit=20;
+  render();
+};
+
+function findAlbums(posts,words,year,month,start,end,kind){
+  const groups=new Map();
+  const byId=new Map();
+  for(const post of posts){
+    for(const path of post.files){
+      const folder=path.split('/').slice(0,-1).join('/');
+      let album=groups.get(folder);
+      if(!album){
+        album={title:'',exportTitle:'',fallbackTitle:'',description:'',items:new Map(),related:new Set()};
+        groups.set(folder,album);
+        const id=folder.match(/_(\d+)$/)?.[1];
+        if(id)byId.set(id,album);
+      }
+      const info=post.photoInfo?.[path];
+      if(post.source==='album'){
+        if(post.title)album.exportTitle=post.title;
+        if(post.text)album.description=post.text;
+      }else if(post.source){
+        album.fallbackTitle||=post.title;
+      }else if(info?.title&&!album.title){
+        album.title=info.title;
+      }
+      const item=album.items.get(path)||{path,date:'',caption:''};
+      if(info?.date&&(!item.date||info.date<item.date))item.date=info.date;
+      if(post.captions?.[path]&&!item.caption)item.caption=post.captions[path];
+      album.items.set(path,item);
+      if(!post.source)album.related.add(post);
+    }
+  }
+  for(const post of posts){
+    if(post.source)continue;
+    for(const match of post.text.matchAll(/(?:[?&]set=a\.)(\d+)/g))byId.get(match[1])?.related.add(post);
+  }
+  const results=[];
+  for(const [folder,album] of groups){
+    const title=album.exportTitle||album.title||album.fallbackTitle||folder.split('/').at(-1);
+    const items=[...album.items.values()].filter(({date,path,caption})=>
+      (!year||date.startsWith(year))&&(!month||date.slice(5,7)===month)&&
+      (!start||date>=start)&&(!end||date&&date<=end)&&
+      (kind!=='video'||video(path))&&words.every(w=>(title+' '+album.description+' '+caption+' '+path.split('/').at(-1)).toLowerCase().includes(w))
+    ).sort((a,b)=>a.date.localeCompare(b.date));
+    if(!items.length)continue;
+    results.push({title,date:items[0].date||'日期未收錄',
+      text:[album.description,`符合條件 ${items.length} / ${album.items.size} 個媒體項目`].filter(Boolean).join('\n'),
+      files:items.map(item=>item.path),
+      captions:Object.fromEntries(items.map(item=>[item.path,[item.date,item.caption].filter(Boolean).join('\n')])),
+      related:album.related.size?[...album.related].sort((a,b)=>a.timestamp-b.timestamp):null});
+  }
+  return results.sort((a,b)=>b.date.localeCompare(a.date));
+}
+
+function render(){urls.splice(0).forEach(URL.revokeObjectURL);let words=$('q').value.toLowerCase().trim().split(/\s+/).filter(Boolean),y=$('year').value,m=$('month').value,a=$('start').value,b=$('end').value,k=$('kind').value;
+const albumMode=mode.value==='albums';
+let list=albumMode?findAlbums([...records.values()],words,y,m,a,b,k):[...records.values()].filter(r=>!r.source&&(!y||r.date.startsWith(y))&&(!m||r.date.slice(5,7)===m)&&(!a||r.date>=a)&&(!b||r.date<=b)&&(!k||(k==='video'?r.files.some(video):r.files.length))&&words.every(w=>r.text.toLowerCase().includes(w))).sort((a,b)=>b.timestamp-a.timestamp);
+$('count').textContent=(albumMode?'相簿結果：':'搜尋結果：')+list.length.toLocaleString()+' 筆（顯示 '+Math.min(limit,list.length)+' 筆）';$('results').replaceChildren();
+for(const r of list.slice(0,limit)){let card=el('article');card.append(el('div',r.date,'muted'),el('h3',r.title||'歷史貼文'),highlighted('p',r.text||'（無文字）',words));if(r.files.length){let grid=el('div','','photos');let show=(paths)=>{for(const p of paths){const f=media.get(p);let n;if(!f)n=el('span','尚未配對媒體','muted');else if(video(p)){n=el('button','▶ 播放影片');n.onclick=()=>openMedia(p,r.files,r.captions)}else{n=el('img');n.loading='lazy';n.alt='貼文照片';n.onclick=()=>openMedia(p,r.files,r.captions);Promise.resolve().then(()=>f.getFile?f.getFile():f).then(file=>{if(!n.isConnected)return;n.src=URL.createObjectURL(file);urls.push(n.src)}).catch(()=>{n.alt='無法讀取照片'})}let figure=el('figure');figure.append(n);let caption=r.captions?.[p];if(caption)figure.append(el('figcaption',caption));grid.append(figure)}};show(r.files.slice(0,12));card.append(grid);if(r.files.length>12){let btn=el('button','顯示其餘 '+(r.files.length-12)+' 個媒體');btn.onclick=()=>{show(r.files.slice(12));btn.remove()};card.append(btn)}}if(r.related){
+  const details=el('details');
+  details.append(el('summary','相關貼文（'+r.related.length+' 則）'));
+  for(const post of r.related){
+    const heading=el('h4',post.date+' · '+(post.title||'歷史貼文'));
+    details.append(heading,el('p',post.text||'（匯出資料無正文）'));
+    for(const match of post.text.matchAll(/https:\/\/(?:www\.)?facebook\.com\/[^\s<>"']+/g)){
+      const link=el('a','開啟臉書原始連結');
+      link.href=match[0];link.target='_blank';link.rel='noopener noreferrer';
+      details.append(link);
+    }
+  }
+  card.append(details);
+}else if(Object.values(r.photoInfo||{}).some(item=>item.title)){
+  const names=[...new Set(Object.values(r.photoInfo).map(item=>item.title).filter(Boolean))];
+  for(const title of names){
+    const button=el('button','查看相簿 · '+title);
+    button.onclick=()=>{
+      for(const id of ['year','month','start','end','kind'])$(id).value='';
+      $('q').value=title;
+      mode.value='albums';
+      mode.onchange();
+      window.scrollTo({top:0});
+    };
+    card.append(button);
+  }
+}
+$('results').append(card)}
+$('more').hidden=list.length<=limit}
+for(const id of ['q','year','month','kind','start','end'])$(id).oninput=()=>{limit=20;render()};$('clear').onclick=()=>{for(const id of ['q','year','month','kind','start','end'])$(id).value='';limit=20;render()};$('more').onclick=()=>{limit+=20;render()};
+let touchStart=null;$('large').addEventListener('touchstart',e=>{if(e.target.tagName!=='VIDEO'&&e.touches.length===1)touchStart=[e.touches[0].clientX,e.touches[0].clientY]},{passive:true});$('large').addEventListener('touchend',e=>{if(!touchStart)return;let t=e.changedTouches[0],dx=t.clientX-touchStart[0],dy=t.clientY-touchStart[1];touchStart=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.5)step(dx<0?1:-1)},{passive:true});
+(async()=>{
+  try {
+    db=await openDB();
+    await loadDB();
+    history=await setting('history')||[];
+    await loadMedia(db,media);
+    refreshYears();
+    render();
+    $('demo').disabled=false;
+    status();
+  } catch (error) {
+    status('本機索引開啟失敗：'+(error.message||'無法讀取儲存空間'));
+  }
+})();
+function checkOfflinePage() {
+  const message = $('offline');
+  const controller = navigator.serviceWorker.controller;
+  if (!controller) {
+    message.textContent = '正在準備離線頁面…';
+    return;
+  }
+  const channel = new MessageChannel();
+  const finish = reply => {
+    clearTimeout(timeout);
+    channel.port1.close();
+    if (navigator.serviceWorker.controller !== controller) return;
+    if (reply?.version === '0.7' && reply.ready) {
+      const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+      message.textContent = installed ? '離線頁面已確認，可測試飛航模式' : '離線頁面已確認，可加入主畫面';
+    } else {
+      message.textContent = '離線頁面尚未確認，請保持連線';
+    }
+  };
+  const timeout = setTimeout(()=>finish(), 4000);
+  channel.port1.onmessage = event => finish(event.data);
+  controller.postMessage('diary-offline-check', [channel.port2]);
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.addEventListener('controllerchange', checkOfflinePage);
+  $('offline').textContent = '正在準備離線頁面…';
+  navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'})
+    .then(registration => {
+      if (registration.installing) {
+        registration.installing.addEventListener('statechange', event => {
+          if (event.target.state === 'redundant' && !navigator.serviceWorker.controller) {
+            $('offline').textContent = '離線頁面準備失敗，請保持連線';
+          }
+        });
+      }
+      return checkOfflinePage();
+    })
+    .catch(() => $('offline').textContent = '離線頁面準備失敗，請保持連線');
+} else {
+  $('offline').textContent = '此開啟方式無法準備離線頁面';
+}
+</script></html>
