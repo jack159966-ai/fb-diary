@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>我的臉書索引庫｜iPhone</title>
 <meta name="theme-color" content="#174761">
-<meta name="diary-version" content="0.7">
-<link rel="manifest" href="./manifest.webmanifest?v=0.7">
-<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=0.7">
+<meta name="diary-version" content="0.8">
+<link rel="manifest" href="./manifest.webmanifest?v=0.8">
+<link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png?v=0.8">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#eef3f6;color:#183043;font:17px system-ui,sans-serif}header{background:#174761;color:white;padding:24px}main{max-width:1050px;margin:auto;padding:18px}h1{margin:0 0 8px}button,input,select{font:inherit;padding:10px;border:1px solid #a8bbc8;border-radius:8px}button{background:#176b80;color:white;cursor:pointer}section,article{background:white;padding:18px;border-radius:12px;margin-bottom:14px;box-shadow:0 2px 8px #0001}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}#q{flex:1;min-width:220px}p{white-space:pre-wrap;line-height:1.65;overflow-wrap:anywhere}.muted{color:#526674;font-size:14px}.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(125px,1fr));gap:8px}.photos img,.photos video{width:100%;height:125px;object-fit:cover;border-radius:6px;cursor:pointer}.photos button{min-height:70px}dialog{background:#17212b;color:white;border:0;border-radius:10px;max-width:95vw;max-height:95vh}dialog::backdrop{background:#000b}dialog img,dialog video{display:block;max-width:88vw;max-height:80vh;margin:auto}#close{float:right}footer{text-align:center;padding:20px}button:disabled{opacity:.5}
 </style>
@@ -40,11 +40,40 @@ body{background:#f0f5f7}header,main{max-width:760px;margin:auto}header{padding:2
 #viewer.picture-fullscreen #prev,
 #viewer.picture-fullscreen #next {display:none}
 </style>
-<header><h1>我的臉書索引庫</h1><small>iPhone 測試版 V0.7</small></header>
+<style>
+#downloadGuide #guideCheckpoint {margin:0;font-size:.9rem}
+#guideDates {display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+#guideDates label {display:grid;gap:4px;flex:1 1 145px;min-width:0}
+#guideDates input {width:100%;min-width:0;color:inherit;background:white}
+#downloadGuide ol {padding-inline-start:1.5rem;line-height:1.6}
+#downloadGuide li+li {margin-top:12px}
+#downloadGuide a {color:#12566c;text-underline-offset:.15em}
+#guideStatus:empty {display:none}
+</style>
+<header><h1>我的臉書索引庫</h1><small>iPhone 測試版 V0.8</small></header>
 <main><section id="imports"><details><summary>匯入與備份</summary>
 <div class="row"><button id="folder">匯入歷史資料夾</button><input id="files" type="file" webkitdirectory multiple hidden><button id="jsonBtn">匯入 Facebook JSON</button><input id="json" type="file" accept=".json" multiple hidden><button id="mediaBtn">匯入照片或影片</button><input id="mediaFiles" type="file" accept="image/*,video/*,.avif,.webp" multiple hidden><button id="demo" disabled>匯入希臘範例</button></div>
 <p class="muted">可從「檔案」匯入整個已解壓縮的資料夾，也能分開匯入貼文、相簿 JSON 和媒體。資料儲存在這台裝置。</p>
 </details><div id="status" role="status">正在開啟本機索引…</div><p id="offline" class="muted" role="status"></p></section>
+<section id="downloadGuide"><details><summary>Facebook 下載指引</summary>
+<ol>
+<li>先記下這次的日期範圍。日期以台灣時間顯示，建議從上次確認的截止日開始，重抓交界當天。
+<form id="guidePlan">
+<div id="guideDates"><label>起始日 <input id="guideStart" type="date" required></label><label>截止日 <input id="guideEnd" type="date" required></label></div>
+<button id="saveGuidePlan" disabled>儲存這次下載範圍</button>
+</form>
+<p id="guidePending" hidden></p>
+</li>
+<li>開啟 Facebook 的<a href="https://accountscenter.facebook.com/info_and_permissions" target="_blank" rel="noopener noreferrer">帳號管理中心</a>，到「你的資訊和權限」→「匯出你的資訊」→「建立匯出」。選自己的 Facebook 個人檔案和「匯出到裝置」。
+<ul><li>日期範圍選「自訂」，填上面記下的起始日和截止日。</li><li>選擇貼文，以及畫面中另列的照片、影片或相簿。格式選 <strong>JSON</strong>，媒體品質可選「高」。</li><li>開始匯出。收到通知後，下載這次匯出的所有 ZIP。</li></ul>
+</li>
+<li>在 iPhone「檔案」逐一點 ZIP 解壓縮，保留原本的資料夾結構。回 App 點「匯入歷史資料夾」，每個解壓資料夾各匯入一次。若分開匯入，先選 JSON，再選照片和影片。</li>
+<li>等全部匯入後，查看匯入結果，抽查一篇這批的貼文和照片。確認完成再記下本次截止日。原始 ZIP 和索引備份可一起留在電腦。
+<div class="row"><button type="button" id="finishGuidePlan" disabled>確認這批已匯入</button></div>
+</li>
+</ol>
+<p id="guideStatus" role="status"></p>
+</details><p id="guideCheckpoint" class="muted">正在讀取下載紀錄…</p></section>
 <section id="search"><input id="q" type="search" aria-label="搜尋" placeholder="搜尋：希臘、埃及、江西…"><details id="filters"><summary>篩選條件</summary><div class="row"><select id="year"><option value="">所有年份</option></select><select id="month"><option value="">所有月份</option></select><select id="kind"><option value="">全部貼文</option><option value="media">有照片或影片</option><option value="video">有影片</option></select></div><div class="row" style="margin-top:10px">從 <input id="start" type="date"> 到 <input id="end" type="date"><button id="clear">清除條件</button></div></details></section>
 <div id="count"></div><div id="results"></div><footer><button id="more" hidden>載入更多</button></footer></main>
 <button id="top" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ 回到頂端</button>
@@ -53,7 +82,10 @@ body{background:#f0f5f7}header,main{max-width:760px;margin:auto}header{padding:2
 <script>
 const $=id=>document.getElementById(id), records=new Map(), media=new Map(), urls=[];
 let limit=20, db;
+const appVersion=document.querySelector('meta[name="diary-version"]').content;
 const fmt=new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'});
+const dayMilliseconds=24*60*60*1000;
+const demoMediaPath='your_facebook_activity/posts/media/demo/iphone-diary-greece-sample.jpg';
 function fix(s){if(typeof s!=='string')return '';if(!/[\u0080-\u00ff]/.test(s))return s;try{if([...s].some(c=>c.codePointAt(0)>255))return s;return new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(s,c=>c.charCodeAt(0)))}catch{return s}}
 function norm(s){return s.replace(/\\/g,'/').replace(/^\.\//,'')}
 function parse(r){if(!Number.isFinite(r.timestamp))return null;const text=(r.data||[]).map(x=>fix(x.post)).filter(Boolean).join('\n'),title=fix(r.title),paths=[],details=[],captions=Object.create(null);
@@ -137,6 +169,7 @@ async function ingest(files) {
   refreshYears();
   render();
   status(report);
+  return report;
 }
 
 function isFacebookIndexFile(file) {
@@ -147,8 +180,13 @@ function status(msg='') {
   const posts=[];
   const refs=new Set();
   const extraRefs=new Set();
+  const today=fmt.format(new Date());
+  let latestPost='';
   for (const record of records.values()) {
-    if (!record.source) posts.push(record);
+    if (!record.source) {
+      posts.push(record);
+      if (record.date>latestPost && record.date<=today && !record.files.includes(demoMediaPath)) latestPost=record.date;
+    }
     for (const path of record.files) {
       refs.add(path);
       if (record.source) extraRefs.add(path);
@@ -160,19 +198,163 @@ function status(msg='') {
     '本機媒體已配對 '+found.toLocaleString()+' / '+refs.size.toLocaleString()+' 個不同路徑'].filter(Boolean).join('｜');
   const dates=posts.map(post=>post.date).sort();
   const last=dates.at(-1);
-  $('stats').textContent=last?'最早紀錄：'+dates[0]+'｜最新紀錄：'+last+'｜下次建議下載起始日：'+last+'（含當日，避免遺漏）｜尚未配對：'+(refs.size-found)+' 個媒體路徑':'尚未匯入貼文｜待配對 '+(refs.size-found)+' 個媒體路徑';
+  $('stats').textContent=last?'最早紀錄：'+dates[0]+'｜最新紀錄：'+last+'｜尚未配對：'+(refs.size-found)+' 個媒體路徑':'尚未匯入貼文｜待配對 '+(refs.size-found)+' 個媒體路徑';
   $('history').textContent=history.map(h=>fmt.format(new Date(h.date))+'：'+h.report).join('\n')||'尚無匯入紀錄';
+  if (latestPost!==guideLatestPost) renderDownloadGuide(latestPost);
 }
 let history=[];
 function setting(key,...args){return new Promise((resolve,reject)=>{if(!db)return reject(Error('無法儲存'));let t=db.transaction('settings',args.length?'readwrite':'readonly'),s=t.objectStore('settings'),r=args.length?s.put(args[0],key):s.get(key);t.oncomplete=()=>resolve(r.result);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error)})}
-const panel=document.createElement('details');panel.id='manage';panel.innerHTML='<summary>歷史資料庫管理與備份</summary><p id="stats"></p><div class="row"><button id="backup">匯出索引備份</button><button id="restore">還原索引備份</button><input id="backupFile" type="file" accept=".json" hidden><button id="rescan">匯入新增資料／重新掃描</button></div><p class="muted">可再次匯入新增資料。索引備份包含文字及匯入紀錄，照片與影片請保留原始檔案。</p><h4>匯入紀錄</h4><div id="history"></div>';$('imports').querySelector('details').append(panel);
+
+const guideKey='facebookDownloadGuide';
+let downloadGuide={completedThrough:'',pending:null};
+let guideReady=false, changingGuide=false;
+
+function isGuideDate(value) {
+  if (typeof value!=='string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const date=new Date(value+'T00:00:00Z');
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0,10)===value;
+}
+
+function readGuideState(value) {
+  const today=fmt.format(new Date());
+  const completedThrough=isGuideDate(value?.completedThrough) && value.completedThrough<=today ? value.completedThrough : '';
+  const range=value?.pending;
+  const pending=isGuideDate(range?.start) && isGuideDate(range?.end) && range.start<=range.end && range.end<=today
+    ? {start:range.start,end:range.end} : null;
+  return {completedThrough,pending};
+}
+
+function updateGuideState(update) {
+  return new Promise((resolve,reject)=>{
+    const transaction=db.transaction('settings','readwrite');
+    const store=transaction.objectStore('settings');
+    const request=store.get(guideKey);
+    let next, error;
+    request.onsuccess=()=>{
+      try {
+        const current=readGuideState(request.result);
+        next=update(current);
+        store.put(next,guideKey);
+      } catch (reason) {
+        error=reason;
+        transaction.abort();
+      }
+    };
+    transaction.oncomplete=()=>resolve(next);
+    transaction.onabort=()=>reject(error || transaction.error || Error('無法儲存下載紀錄'));
+  });
+}
+
+let guideLatestPost=null;
+function renderDownloadGuide(latestPost=guideLatestPost, resetDates=false) {
+  guideLatestPost=latestPost;
+  const {completedThrough,pending}=downloadGuide;
+  const today=fmt.format(new Date());
+  const suggestedStart=completedThrough || (isGuideDate(latestPost) && latestPost<=today ? latestPost : '');
+  const yesterday=fmt.format(new Date(Date.now()-dayMilliseconds));
+  const startInput=$('guideStart'), endInput=$('guideEnd');
+  startInput.max=today;
+  endInput.max=today;
+  if (resetDates || !startInput.value) startInput.value=pending?.start || suggestedStart;
+  if (resetDates || !endInput.value) endInput.value=pending?.end || (startInput.value>yesterday ? startInput.value : yesterday);
+
+  const checkpoint=$('guideCheckpoint');
+  if (completedThrough) {
+    checkpoint.textContent='已確認匯入至 '+completedThrough+'，下次建議從同一天開始。';
+  } else if (suggestedStart) {
+    checkpoint.textContent='尚未記錄匯出截止日。可從最新貼文 '+suggestedStart+' 開始，有缺漏時請往前調。';
+  } else {
+    checkpoint.textContent='尚未記錄匯出截止日。請選擇要開始備份的日期。';
+  }
+  $('guidePending').hidden=!pending;
+  $('guidePending').textContent=pending ? '待完成的下載範圍 '+pending.start+' 至 '+pending.end : '';
+  $('saveGuidePlan').disabled=!guideReady || changingGuide;
+  $('finishGuidePlan').disabled=!guideReady || changingGuide || importing || !pending;
+}
+
+async function changeDownloadGuide(update, message) {
+  if (!guideReady || changingGuide) return;
+  changingGuide=true;
+  renderDownloadGuide();
+  try {
+    downloadGuide=await updateGuideState(update);
+    renderDownloadGuide(guideLatestPost,true);
+    $('guideStatus').textContent=message;
+  } catch (error) {
+    $('guideStatus').textContent=error.message || '無法儲存下載紀錄';
+  } finally {
+    changingGuide=false;
+    renderDownloadGuide();
+  }
+}
+
+$('guidePlan').onsubmit=event=>{
+  event.preventDefault();
+  const start=$('guideStart').value, end=$('guideEnd').value;
+  changeDownloadGuide(current=>{
+    if (!readGuideState({pending:{start,end}}).pending) throw Error('請確認起始日和截止日，截止日須在起始日當天或之後。');
+    if (current.completedThrough) {
+      const firstUncovered=new Date(Date.parse(current.completedThrough)+dayMilliseconds).toISOString().slice(0,10);
+      if (start>firstUncovered) throw Error('為避免日期中間有缺漏，起始日請選 '+firstUncovered+' 或更早。');
+    }
+    return {...current,pending:{start,end}};
+  },'已儲存日期範圍，可以到 Facebook 建立匯出。');
+};
+
+$('finishGuidePlan').onclick=()=>{
+  const range=downloadGuide.pending;
+  if (importing || !range) return;
+  if (!confirm('確定 '+range.start+' 至 '+range.end+' 的所有 ZIP 都已匯入並核對完成？')) return;
+  changeDownloadGuide(current=>{
+    if (current.pending?.start!==range.start || current.pending.end!==range.end) throw Error('下載範圍已變更，請重新開啟 App 後核對。');
+    const completedThrough=current.completedThrough>range.end ? current.completedThrough : range.end;
+    return {completedThrough,pending:null};
+  },'已記錄本次匯入，下次下載日期已更新。');
+};
+const panel=document.createElement('details');panel.id='manage';panel.innerHTML='<summary>歷史資料庫管理與備份</summary><p id="stats"></p><div class="row"><button id="backup">匯出索引備份</button><button id="restore">還原索引備份</button><input id="backupFile" type="file" accept=".json" hidden><button id="rescan">匯入新增資料／重新掃描</button></div><p class="muted">索引備份包含文字、匯入紀錄及下載日期。照片與影片請保留原始 ZIP。</p><h4>匯入紀錄</h4><div id="history"></div>';$('imports').querySelector('details').append(panel);
 $('folder').onclick=()=>$('files').click();
 $('rescan').onclick=()=>$('files').click();
 $('jsonBtn').onclick=()=>$('json').click();
 $('mediaBtn').onclick=()=>$('mediaFiles').click();
-$('backup').onclick=()=>{let b=new Blob([JSON.stringify({format:'FB_Diary_Backup',posts:[...records.values()],history})],{type:'application/json'}),u=URL.createObjectURL(b),a=el('a');a.href=u;a.download='FB_Diary_Backup_'+fmt.format(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
+$('backup').onclick=()=>{let b=new Blob([JSON.stringify({format:'FB_Diary_Backup',posts:[...records.values()],history,downloadGuide})],{type:'application/json'}),u=URL.createObjectURL(b),a=el('a');a.href=u;a.download='FB_Diary_Backup_'+fmt.format(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};
 $('restore').onclick=()=>$('backupFile').click();
-$('backupFile').onchange=async e=>{try{let b=JSON.parse(await e.target.files[0].text());if(b.format!=='FB_Diary_Backup'||!Array.isArray(b.posts)||!b.posts.every(p=>typeof p.key==='string'&&typeof p.text==='string'&&typeof p.title==='string'&&typeof p.extra==='string'&&Number.isFinite(p.timestamp)&&typeof p.date==='string'&&Array.isArray(p.files)&&p.files.every(x=>typeof x==='string')))throw Error('格式錯誤');let added=b.posts.filter(p=>!records.has(p.key));if(db)await saveDB(added);added.forEach(p=>records.set(p.key,p));history.unshift({date:new Date().toISOString(),report:'備份還原：新增 '+added.length+' 筆'});for(const h of b.history||[])if(typeof h.report==='string'&&Number.isFinite(Date.parse(h.date))&&!history.some(x=>x.date===h.date&&x.report===h.report))history.push(h);try{await setting('history',history)}catch{}refreshYears();render();status('已合併備份，新增 '+added.length+' 筆')}catch{$('status').textContent='備份還原失敗，請確認檔案格式'}e.target.value=''};
+async function restoreBackup(file) {
+  let backup;
+  try { backup=JSON.parse(await file.text()); }
+  catch { throw Error('無法讀取索引備份，請確認檔案格式'); }
+  const validPost=p=>p && typeof p.key==='string' && typeof p.text==='string' && typeof p.title==='string' &&
+    typeof p.extra==='string' && Number.isFinite(p.timestamp) && typeof p.date==='string' &&
+    Array.isArray(p.files) && p.files.every(path=>typeof path==='string');
+  if (backup?.format!=='FB_Diary_Backup' || !Array.isArray(backup.posts) || !backup.posts.every(validPost)) {
+    throw Error('請選擇 App 匯出的索引備份');
+  }
+  const added=backup.posts.filter(post=>!records.has(post.key));
+  if (added.length) {
+    await saveDB(added);
+    for (const post of added) records.set(post.key,post);
+  }
+  history.unshift({date:new Date().toISOString(),report:'備份還原：新增 '+added.length+' 筆'});
+  if (Array.isArray(backup.history)) {
+    for (const entry of backup.history) {
+      if (typeof entry?.report==='string' && Number.isFinite(Date.parse(entry.date)) &&
+          !history.some(item=>item.date===entry.date && item.report===entry.report)) history.push(entry);
+    }
+  }
+  try { await setting('history',history); } catch {}
+  const restored=readGuideState(backup.downloadGuide);
+  let report='已合併備份，新增 '+added.length+' 筆';
+  if (restored.completedThrough || restored.pending) {
+    try {
+      downloadGuide=await updateGuideState(current=>current.completedThrough || current.pending ? current : restored);
+      renderDownloadGuide(guideLatestPost,true);
+    } catch {
+      report+='，下載日期還原失敗';
+    }
+  }
+  refreshYears();
+  render();
+  status(report);
+}
 let importing=false;
 async function runImport(operation) {
   if (importing) return;
@@ -180,11 +362,13 @@ async function runImport(operation) {
   importing=true;
   const buttons=['folder','rescan','jsonBtn','mediaBtn','demo','restore'].map($);
   for (const button of buttons) button.disabled=true;
+  renderDownloadGuide();
   try { await operation(); }
   catch (error) { status('匯入未完成：'+(error.message || '無法儲存')); }
   finally {
     importing=false;
     for (const button of buttons) button.disabled=false;
+    renderDownloadGuide();
   }
 }
 function importFiles(input, operation) {
@@ -196,16 +380,17 @@ function importFiles(input, operation) {
 }
 importFiles($('files'),async files=>{
   const json=files.filter(isFacebookIndexFile);
-  if (json.length) await ingest(json);
-  await importMedia(db,records,media,files,status,render,json.length);
+  const indexReport=json.length ? await ingest(json) : '';
+  await importMedia(db,records,media,files,status,render,json.length,indexReport);
 });
 importFiles($('mediaFiles'),files=>importMedia(db,records,media,files,status,render));
 importFiles($('json'),files=>ingest(files));
+importFiles($('backupFile'),files=>restoreBackup(files[0]));
 $('demo').onclick=()=>runImport(async()=>{
   const response=await fetch('./sample.jpg');
   if (!response.ok) throw Error('範例照片未載入，請重新開啟頁面');
   const image=new File([await response.blob()],'iphone-diary-greece-sample.jpg',{type:'image/jpeg'});
-  const sample=[{timestamp:1730635200,title:'希臘旅行示範',data:[{post:'希臘旅行範例 · 在手機離線搜尋這篇貼文，再點開示範圖片。'}],attachments:[{data:[{media:{uri:'your_facebook_activity/posts/media/demo/iphone-diary-greece-sample.jpg',title:'希臘旅行示範',description:'離線測試示意圖'}}]}]}];
+  const sample=[{timestamp:1730635200,title:'希臘旅行示範',data:[{post:'希臘旅行範例 · 在手機離線搜尋這篇貼文，再點開示範圖片。'}],attachments:[{data:[{media:{uri:demoMediaPath,title:'希臘旅行示範',description:'離線測試示意圖'}}]}]}];
   await ingest([new Blob([JSON.stringify(sample)])]);
   await importMedia(db,records,media,[image],status,render);
   $('q').value='希臘';
@@ -342,11 +527,14 @@ let touchStart=null;$('large').addEventListener('touchstart',e=>{if(e.target.tag
     db=await openDB();
     await loadDB();
     history=await setting('history')||[];
+    downloadGuide=readGuideState(await setting(guideKey));
     await loadMedia(db,media);
+    guideReady=true;
     refreshYears();
     render();
     $('demo').disabled=false;
     status();
+    renderDownloadGuide(guideLatestPost,true);
   } catch (error) {
     status('本機索引開啟失敗：'+(error.message||'無法讀取儲存空間'));
   }
@@ -363,7 +551,7 @@ function checkOfflinePage() {
     clearTimeout(timeout);
     channel.port1.close();
     if (navigator.serviceWorker.controller !== controller) return;
-    if (reply?.version === '0.7' && reply.ready) {
+    if (reply?.version === appVersion && reply.ready) {
       const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
       message.textContent = installed ? '離線頁面已確認，可測試飛航模式' : '離線頁面已確認，可加入主畫面';
     } else {

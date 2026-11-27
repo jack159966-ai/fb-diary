@@ -71,7 +71,7 @@ function scanMedia(records, media, files) {
     unmatchedCount: candidates.length - new Set(pairs.map(([, file]) => file)).size};
 }
 
-async function importMedia(db, records, media, files, status, render, jsonCount) {
+async function importMedia(db, records, media, files, status, render, jsonCount, indexReport='') {
   const {matches, mediaCount, existingCount, unmatchedCount} = scanMedia(records, media, files);
   let saved = 0;
   try {
@@ -90,5 +90,5 @@ async function importMedia(db, records, media, files, status, render, jsonCount)
   const summary = ['掃描 '+files.length+' 個檔案', '媒體 '+mediaCount+' 個', '本次儲存 '+saved+' 個',
     '先前已配對 '+existingCount+' 個', '待配對 '+unmatchedCount+' 個'];
   if (Number.isInteger(jsonCount)) summary.splice(1, 0, 'Facebook JSON '+jsonCount+' 份');
-  status(summary.join('，'));
+  status([summary.join('，'), indexReport].filter(Boolean).join('｜'));
 }
